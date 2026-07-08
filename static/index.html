@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Autonomous Document Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-color: #0b0c10;
+    --text-color: #f5f6fa;
+    --primary-color: #6c5ce7;
+    --primary-glow: rgba(108, 92, 231, 0.4);
+    --secondary-color: #00cec9;
+    --card-bg: rgba(255, 255, 255, 0.03);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --card-blur: blur(16px);
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Decorative Background Glows */
+  .glow-orb {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(120px);
+    z-index: -1;
+    opacity: 0.15;
+    pointer-events: none;
+  }
+  .glow-orb-1 {
+    top: -100px;
+    left: -100px;
+    background: radial-gradient(circle, var(--primary-color) 0%, transparent 70%);
+  }
+  .glow-orb-2 {
+    bottom: -100px;
+    right: -100px;
+    background: radial-gradient(circle, var(--secondary-color) 0%, transparent 70%);
+  }
+
+  .container {
+    max-width: 800px;
+    width: 100%;
+    margin: 40px auto;
+    padding: 32px;
+    box-sizing: border-box;
+    z-index: 1;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    backdrop-filter: var(--card-blur);
+    -webkit-backdrop-filter: var(--card-blur);
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    margin-top: 0;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #fff 0%, #a29bfe 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+
+  .subtitle {
+    color: #b2bec3;
+    font-size: 16px;
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #dfe6e9;
+    letter-spacing: 0.5px;
+  }
+
+  .examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .examples button {
+    background: rgba(255, 255, 255, 0.05);
+    color: #dfe6e9;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 8px 16px;
+    font-size: 13px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+  }
+
+  .examples button:hover {
+    background: rgba(108, 92, 231, 0.15);
+    border-color: var(--primary-color);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  textarea {
+    width: 100%;
+    height: 120px;
+    font-size: 15px;
+    padding: 16px;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    color: #fff;
+    font-family: inherit;
+    resize: none;
+    transition: all 0.3s ease;
+    line-height: 1.5;
+  }
+
+  textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px var(--primary-glow);
+    background: rgba(0, 0, 0, 0.5);
+  }
+
+  .btn-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+
+  #submitBtn {
+    padding: 12px 28px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--primary-color) 0%, #8633ff 100%);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 16px var(--primary-glow);
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #submitBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(108, 92, 231, 0.6);
+  }
+
+  #submitBtn:active {
+    transform: translateY(0);
+  }
+
+  #submitBtn:disabled {
+    background: #4a4b53;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+    opacity: 0.7;
+  }
+
+  #status {
+    margin-top: 24px;
+    font-size: 14px;
+    line-height: 1.6;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+  }
+  
+  .status-info {
+    padding: 12px 16px;
+    background: rgba(108, 92, 231, 0.1);
+    border: 1px solid rgba(108, 92, 231, 0.2);
+    color: #a29bfe;
+  }
+
+  .status-error {
+    padding: 12px 16px;
+    background: rgba(225, 112, 85, 0.1);
+    border: 1px solid rgba(225, 112, 85, 0.2);
+    color: #ff7675;
+  }
+
+  #result {
+    margin-top: 32px;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+
+  #result h3 {
+    font-family: 'Outfit', sans-serif;
+    margin-top: 24px;
+    margin-bottom: 12px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--secondary-color);
+    letter-spacing: 0.5px;
+  }
+
+  #result h3:first-of-type {
+    margin-top: 0;
+  }
+
+  #plan-list {
+    margin: 8px 0;
+    padding-left: 0;
+    list-style: none;
+  }
+
+  #plan-list li {
+    position: relative;
+    padding-left: 24px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #dfe6e9;
+    line-height: 1.5;
+  }
+
+  #plan-list li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--secondary-color);
+    font-weight: bold;
+  }
+
+  #result-text {
+    font-size: 14px;
+    color: #b2bec3;
+    line-height: 1.6;
+    background: rgba(255, 255, 255, 0.02);
+    padding: 16px;
+    border-radius: 8px;
+    border-left: 3px solid var(--primary-color);
+  }
+
+  .download-container {
+    margin-top: 28px;
+    display: flex;
+    justify-content: center;
+  }
+
+  a.download {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    background: linear-gradient(135deg, var(--secondary-color) 0%, #00b894 100%);
+    color: #0b0c10;
+    text-decoration: none;
+    font-weight: 700;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 206, 201, 0.3);
+    transition: all 0.3s ease;
+  }
+
+  a.download:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 206, 201, 0.5);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Loading Spinner */
+  .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    border-top-color: #fff;
+    animation: spin 1s ease-in-out infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+  <div class="glow-orb glow-orb-1"></div>
+  <div class="glow-orb glow-orb-2"></div>
+
+  <div class="container">
+    <div class="card">
+      <h1>Autonomous Document Agent</h1>
+      <p class="subtitle">Enter a request. The agent will autonomously analyze the intent, plan the sections, execute the content generation, and build a formatted Word (.docx) document.</p>
+
+      <label>Quick Templates</label>
+      <div class="examples">
+        <button onclick="fillExample(1)">Kickoff Meeting Minutes</button>
+        <button onclick="fillExample(2)">AI Chatbot Proposal</button>
+        <button onclick="fillExample(3)">AI Attendance System (Complex)</button>
+        <button onclick="fillExample(4)">SOP Leave Process</button>
+        <button onclick="fillExample(5)">Hospital Software Plan</button>
+      </div>
+
+      <textarea id="request" placeholder="e.g., Create meeting minutes for today's project kickoff meeting."></textarea>
+      
+      <div class="btn-container">
+        <button id="submitBtn" onclick="runAgent()">
+          <span>Run Agent</span>
+        </button>
+      </div>
+
+      <div id="status"></div>
+
+      <div id="result">
+        <h3>Execution Plan</h3>
+        <ul id="plan-list"></ul>
+        
+        <h3>Result Details</h3>
+        <div id="result-text"></div>
+        
+        <div class="download-container">
+          <a id="download-link" class="download" href="#" target="_blank">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span id="download-btn-text">Download Document</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+function fillExample(n) {
+  const examples = {
+    1: "Create meeting minutes for today's project kickoff meeting.",
+    2: "Create a business proposal for an AI customer support chatbot.",
+    3: "Create a proposal for an AI attendance system. Budget must be below ₹8 lakh. Timeline 4 months. Assume missing details.",
+    4: "Create SOP for Employee Leave Process.",
+    5: "Create project plan for hospital management software."
+  };
+  document.getElementById('request').value = examples[n];
+}
+
+async function runAgent() {
+  const requestText = document.getElementById('request').value.trim();
+  const statusEl = document.getElementById('status');
+  const resultEl = document.getElementById('result');
+  const btn = document.getElementById('submitBtn');
+
+  if (!requestText) {
+    statusEl.innerHTML = '<div class="status-error">Please enter a request first.</div>';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> <span>Generating...</span>';
+  resultEl.style.display = 'none';
+  statusEl.innerHTML = '<div class="status-info">Agent is planning and compiling the document... this takes a few seconds.</div>';
+
+  try {
+    const res = await fetch('/agent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ request: requestText })
+    });
+
+    const isJson = res.headers.get('content-type')?.includes('application/json');
+    const data = isJson ? await res.json() : null;
+
+    if (!res.ok) {
+      const errMsg = (data && data.error) ? data.error : `HTTP Error ${res.status}`;
+      throw new Error(errMsg);
+    }
+
+    statusEl.innerHTML = '';
+
+    const planList = document.getElementById('plan-list');
+    planList.innerHTML = '';
+    (data.plan || []).forEach(section => {
+      const li = document.createElement('li');
+      li.textContent = section;
+      planList.appendChild(li);
+    });
+
+    document.getElementById('result-text').textContent = data.result;
+
+    const filename = data.docx_path.split('/').pop();
+    const downloadLink = document.getElementById('download-link');
+    downloadLink.href = `/output/${filename}`;
+    document.getElementById('download-btn-text').textContent = `Download ${filename}`;
+
+    resultEl.style.display = 'block';
+  } catch (err) {
+    statusEl.innerHTML = `<div class="status-error">Error: ${err.message}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<span>Run Agent</span>';
+  }
+}
+</script>
+</body>
+</html>
